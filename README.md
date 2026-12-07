@@ -38,7 +38,7 @@ revisado/
 │   ├── server.js           configura o Express e liga as rotas
 │   ├── rotas/
 │   │   ├── auth.js         criar conta, entrar, sair
-│   │   ├── veiculos.js     cadastrar carros e montar o painel
+│   │   ├── veiculos.js     cadastrar e remover veículos, montar o painel
 │   │   └── servicos.js     histórico, registro de serviços e nota fiscal
 │   ├── servicos/
 │   │   ├── manutencao.js   regra de negócio: calcula o que está vencendo
@@ -74,7 +74,7 @@ deixa a separação entre as camadas mais fácil de explicar e de manter.
 Quatro tabelas:
 
 - **usuarios** — quem acessa o sistema. A senha é gravada como hash, nunca em texto.
-- **veiculos** — os carros de cada usuário. Um usuário pode ter vários.
+- **veiculos** — os veículos de cada usuário (carro, moto). Um usuário pode ter vários.
 - **itens_manutencao** — o plano de manutenção de cada carro, com os intervalos
   em quilômetros e em meses.
 - **servicos** — o que já foi feito. Alimenta o histórico e recalcula o próximo aviso.
@@ -95,15 +95,15 @@ npm start                # sobe em http://localhost:3000
 
 ```bash
 npm test                 # 26 testes unitários da regra de negócio
-node tests/fluxo.smoke.js  # 40 verificações de integração (precisa do servidor no ar)
+node tests/fluxo.smoke.js  # 46 verificações de integração (precisa do servidor no ar)
 ```
 
 Os testes unitários cobrem o cálculo de vencimento por quilometragem e por data,
 a estimativa de quilometragem, a definição do estado (em dia, em breve, urgente),
 a ordenação por urgência e os cálculos de gasto. O teste de integração percorre
-o fluxo inteiro: criar conta, cadastrar dois carros, registrar serviço, conferir
-o recálculo, buscar no histórico, anexar a foto de uma nota fiscal e verificar
-que um usuário não acessa o carro de outro.
+o fluxo inteiro: criar conta, cadastrar dois veículos, registrar serviço, conferir
+o recálculo, buscar no histórico, anexar a foto de uma nota fiscal, remover um
+veículo e verificar que um usuário não acessa nem remove o veículo de outro.
 
 ## Publicar no Render
 
@@ -126,7 +126,7 @@ mês e o sistema projeta o resto, pedindo confirmação de vez em quando. Foi a
 Solução 1 da etapa de Ideação, criada para o aplicativo não repetir o erro da
 planilha, que é exigir cadastro o tempo todo.
 
-**O plano de manutenção já vem pronto.** Ao cadastrar um carro, dez itens comuns
+**O plano de manutenção já vem pronto.** Ao cadastrar um veículo, dez itens comuns
 são criados automaticamente com seus intervalos. O usuário não precisa montar
 nada.
 
@@ -144,5 +144,5 @@ como melhoria futura. O usuário digita os dados e anexa o comprovante.
 protótipo. Em telas grandes a interface é ampliada proporcionalmente, para
 continuar legível em um notebook ou em uma projeção.
 
-**Um usuário nunca acessa o carro de outro.** Todas as rotas conferem o dono do
+**Um usuário nunca acessa o veículo de outro.** Todas as rotas conferem o dono do
 veículo antes de responder, e não apenas se há alguém logado.

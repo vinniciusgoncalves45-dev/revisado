@@ -118,7 +118,29 @@ h3 { font-size: 15px; font-weight: 700; margin: 0; }
 .aba-veiculo.ativa { background: #fff; color: var(--principal); }
 .aba-veiculo.nova { background: transparent; border: 1.5px dashed #4A7D8C; color: #BBD4DC; }
 
-.cartao-veiculo { display: flex; flex-direction: column; gap: 2px; }
+.cartao-veiculo { position: relative; display: flex; flex-direction: column; gap: 2px; }
+
+/* Remover carro: discreto no canto do cartão, para não competir com
+   a quilometragem, que é a informação principal da tela. */
+.remover-carro {
+  position: absolute; top: 10px; right: 10px;
+  width: 36px; height: 36px; border: none; border-radius: 10px;
+  background: none; color: var(--texto-fraco); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.remover-carro:hover { background: var(--fundo); color: var(--urgente); }
+.remover-carro:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
+
+.confirmar-remocao {
+  background: var(--superficie); border-radius: 12px; padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.confirmar-remocao strong { font-size: 15px; }
+.confirmar-remocao > span { font-size: 13px; line-height: 1.5; color: var(--texto-fraco); }
+.acoes-remocao { display: flex; gap: 10px; }
+.acoes-remocao .botao { flex: 1; margin: 0; }
+
+.botao-perigo { background: var(--urgente); color: #fff; }
 .cartao-veiculo .linha-km { display: flex; align-items: baseline; gap: 7px; margin-top: 4px; }
 .cartao-veiculo .unidade { font-size: 16px; font-weight: 600; color: var(--texto-fraco); }
 

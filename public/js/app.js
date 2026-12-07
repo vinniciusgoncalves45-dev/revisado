@@ -109,8 +109,8 @@ async function carregarVeiculos() {
 // adicional (aí aparece o botão de cancelar) ou o primeiro.
 function prepararCadastroVeiculo(ehAdicional) {
   $("#titulo-veiculo").innerHTML = ehAdicional
-    ? "Vamos cadastrar<br>mais um carro."
-    : "Vamos cadastrar<br>seu carro.";
+    ? "Vamos cadastrar<br>mais um veículo."
+    : "Vamos cadastrar<br>seu veículo.";
   $("#btn-cancelar-veiculo").hidden = !ehAdicional;
   $("#modelo").value = "";
   $("#ano").value = "";
@@ -162,12 +162,49 @@ function desenharAbas() {
 
   const adicionar = document.createElement("button");
   adicionar.className = "aba-veiculo nova";
-  adicionar.textContent = "+ Carro";
+  adicionar.textContent = "+ Veículo";
   adicionar.onclick = () => {
     prepararCadastroVeiculo(true);
     mostrarTela("tela-veiculo");
   };
   container.appendChild(adicionar);
+}
+
+// --- Remover carro ---------------------------------------------
+//
+// Apagar o veiculo apaga junto o plano e o historico dele (e o que
+// o ON DELETE CASCADE do banco faz), entao a acao pede confirmacao
+// e diz o que vai embora.
+
+function fecharConfirmacaoRemocao() {
+  $("#confirmar-remocao").hidden = true;
+  mostrarErro($("#erro-remocao"), "");
+}
+
+function abrirConfirmacaoRemocao() {
+  const veiculo = estado.veiculos.find((v) => v.id === estado.veiculoId);
+  $("#titulo-remocao").textContent = veiculo
+    ? `Remover o ${veiculo.modelo} ${veiculo.ano}?`
+    : "Remover este veículo?";
+  mostrarErro($("#erro-remocao"), "");
+  $("#confirmar-remocao").hidden = false;
+}
+
+async function removerCarro() {
+  const botao = $("#btn-confirmar-remocao");
+  botao.disabled = true;
+  try {
+    await API.excluirVeiculo(estado.veiculoId);
+    estado.veiculoId = null;
+    fecharConfirmacaoRemocao();
+    // carregarVeiculos ja resolve os dois casos: se ainda houver
+    // carros, abre o primeiro; se nao, leva para o cadastro.
+    await carregarVeiculos();
+  } catch (erro) {
+    mostrarErro($("#erro-remocao"), erro.message);
+  } finally {
+    botao.disabled = false;
+  }
 }
 
 // ===============================================================
@@ -178,6 +215,7 @@ async function abrirInicio() {
   const dados = await API.painel(estado.veiculoId);
   const v = dados.veiculo;
 
+  fecharConfirmacaoRemocao();
   desenharAbas();
 
   $("#nome-veiculo").textContent = `${v.modelo} ${v.ano}`;
@@ -506,6 +544,10 @@ function ligarEventos() {
     estado.veiculoId = null;
     mostrarTela("tela-entrada");
   };
+
+  $("#btn-remover-carro").onclick = abrirConfirmacaoRemocao;
+  $("#btn-cancelar-remocao").onclick = fecharConfirmacaoRemocao;
+  $("#btn-confirmar-remocao").onclick = removerCarro;
 
   const novoCarro = () => { prepararCadastroVeiculo(true); mostrarTela("tela-veiculo"); };
   $("#btn-novo-carro-nav").onclick = novoCarro;

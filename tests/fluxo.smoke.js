@@ -163,7 +163,32 @@ async function rodar() {
   conferir("recusa anexo que não é imagem", r.status === 400, `veio ${r.status}`);
   conferir("explica que precisa ser imagem", String(r.dados.erro || "").includes("imagem"), r.dados.erro);
 
-  console.log("\n10. Sessão");
+  console.log("\n10. Remover carro");
+  const cookieDoDono2 = cookie;
+  cookie = "";
+  await api("/api/auth/registrar", "POST", { nome: "Intruso", email: `intruso2${Date.now()}@x.com`, senha: "senha123" });
+  r = await api(`/api/veiculos/${carro1.id}`, "DELETE");
+  conferir("outro usuário não remove o carro alheio", r.status === 404, `veio ${r.status}`);
+  cookie = cookieDoDono2;
+
+  r = await api("/api/veiculos");
+  const antesDaRemocao = r.dados.length;
+
+  r = await api(`/api/veiculos/${carro1.id}`, "DELETE");
+  conferir("remove o carro", r.status === 200, `veio ${r.status}`);
+
+  r = await api("/api/veiculos");
+  conferir("o carro some da lista", r.dados.length === antesDaRemocao - 1, `veio ${r.dados.length}`);
+  conferir("o outro carro continua lá", r.dados.some((v) => v.id === carro2.id));
+
+  // O ON DELETE CASCADE leva junto o plano e os servicos do veiculo.
+  r = await api(`/api/veiculos/${carro1.id}/servicos`);
+  conferir("o histórico do carro removido vai junto", r.status === 404, `veio ${r.status}`);
+
+  r = await api(`/api/veiculos/${carro1.id}`, "DELETE");
+  conferir("remover duas vezes não quebra", r.status === 404, `veio ${r.status}`);
+
+  console.log("\n11. Sessão");
   await api("/api/auth/sair", "POST");
   r = await api("/api/veiculos");
   conferir("sem login, a API bloqueia", r.status === 401);
