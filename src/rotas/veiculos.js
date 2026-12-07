@@ -86,8 +86,10 @@ rotas.get("/:id/painel", async (req, res) => {
     "SELECT * FROM itens_manutencao WHERE veiculo_id = $1",
     [veiculo.id]
   );
+  // So as colunas que o painel usa. A foto da nota fica de fora:
+  // ela e pesada e o painel e carregado a cada abertura de tela.
   const servicos = await consultar(
-    "SELECT * FROM servicos WHERE veiculo_id = $1 ORDER BY data DESC",
+    "SELECT id, data, km, valor FROM servicos WHERE veiculo_id = $1 ORDER BY data DESC",
     [veiculo.id]
   );
 

@@ -54,7 +54,18 @@ CREATE TABLE IF NOT EXISTS servicos (
   valor       NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (valor >= 0),
   oficina     VARCHAR(120),
   tem_nota    BOOLEAN       NOT NULL DEFAULT FALSE,
+  nota_nome   VARCHAR(160),
+  nota_arquivo TEXT,
   criado_em   TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_servicos_veiculo_data ON servicos(veiculo_id, data DESC);
+
+-- ---------------------------------------------------------------
+-- Colunas acrescentadas depois da primeira versao do banco.
+-- Como o schema.sql roda a cada inicializacao, estes comandos
+-- precisam ser idempotentes: em um banco que ja existe eles
+-- acrescentam a coluna, e em um banco novo nao fazem nada.
+-- ---------------------------------------------------------------
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS nota_nome    VARCHAR(160);
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS nota_arquivo TEXT;

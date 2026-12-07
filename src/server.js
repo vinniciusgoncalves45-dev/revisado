@@ -19,7 +19,9 @@ const app = express();
 const PORTA = process.env.PORT || 3000;
 
 // --- Configuracao basica ---------------------------------------
-app.use(express.json());
+// A foto da nota fiscal chega junto com o servico, em base64,
+// por isso o limite padrao de 100kb do Express nao serve.
+app.use(express.json({ limit: "6mb" }));
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 // O Render fica atras de um proxy; sem isso o cookie seguro nao funciona.
