@@ -131,6 +131,9 @@ h3 { font-size: 15px; font-weight: 700; margin: 0; }
 .remover-carro:hover { background: var(--fundo); color: var(--urgente); }
 .remover-carro:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
 
+.item-manutencao:hover { background: #FAFBFB; }
+.item-manutencao:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
+
 .confirmar-remocao {
   background: var(--superficie); border-radius: 12px; padding: 16px;
   display: flex; flex-direction: column; gap: 10px;
@@ -144,9 +147,13 @@ h3 { font-size: 15px; font-weight: 700; margin: 0; }
 .cartao-veiculo .linha-km { display: flex; align-items: baseline; gap: 7px; margin-top: 4px; }
 .cartao-veiculo .unidade { font-size: 16px; font-weight: 600; color: var(--texto-fraco); }
 
-/* --- Item de manutenção ---------------------------------------- */
+/* --- Item de manutenção ----------------------------------------
+   É um botão: tocar no aviso abre o registro com a manutenção já
+   escolhida. */
 .item-manutencao {
   background: var(--superficie); border-radius: 12px; padding: 14px 16px;
+  width: 100%; border: none; font-family: inherit; text-align: left;
+  color: var(--texto); cursor: pointer;
   display: flex; align-items: center; gap: 13px;
 }
 .bolinha { width: 10px; height: 10px; border-radius: 5px; flex: none; }

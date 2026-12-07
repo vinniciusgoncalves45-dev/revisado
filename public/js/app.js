@@ -236,8 +236,13 @@ async function abrirInicio() {
   // enorme. O resto aparece conforme for vencendo.
   dados.manutencoes.slice(0, 5).forEach((m) => {
     const texto = { em_dia: "EM DIA", em_breve: "EM BREVE", urgente: "URGENTE" }[m.estado];
-    const item = document.createElement("div");
+    // O aviso leva direto ao registro, com a manutencao ja escolhida.
+    // E a ideia 14 do brainstorming ("registrar o servico direto pelo
+    // aviso") e o que a Solucao 2 da Ideacao previa.
+    const item = document.createElement("button");
+    item.type = "button";
     item.className = `item-manutencao ${m.estado}`;
+    item.setAttribute("aria-label", `${m.nome}: ${texto}. Registrar este serviço.`);
     item.innerHTML = `
       <span class="bolinha"></span>
       <div class="meio">
@@ -245,6 +250,7 @@ async function abrirInicio() {
         <span class="secundario">${m.resumo}</span>
       </div>
       <span class="etiqueta">${texto}</span>`;
+    item.onclick = () => abrirRegistro(m.id);
     lista.appendChild(item);
   });
 
@@ -255,7 +261,7 @@ async function abrirInicio() {
 // REGISTRAR SERVIÇO
 // ===============================================================
 
-async function abrirRegistro() {
+async function abrirRegistro(itemId = null) {
   const veiculo = estado.veiculos.find((v) => v.id === estado.veiculoId);
 
   $("#km-painel").value = veiculo ? veiculo.km_atual : "";
@@ -280,6 +286,13 @@ async function abrirRegistro() {
     opcao.textContent = i.nome;
     select.appendChild(opcao);
   });
+
+  // Quando vem de um aviso da tela inicial, a manutencao ja chega
+  // escolhida e a descricao preenchida.
+  if (itemId && select.querySelector(`option[value="${itemId}"]`)) {
+    select.value = String(itemId);
+    aoEscolherItem();
+  }
 
   mostrarTela("tela-registrar");
 }
