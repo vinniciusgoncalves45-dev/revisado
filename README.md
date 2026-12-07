@@ -39,7 +39,7 @@ revisado/
 │   ├── rotas/
 │   │   ├── auth.js         criar conta, entrar, sair
 │   │   ├── veiculos.js     cadastrar carros e montar o painel
-│   │   └── servicos.js     histórico e registro de serviços
+│   │   └── servicos.js     histórico, registro de serviços e nota fiscal
 │   ├── servicos/
 │   │   ├── manutencao.js   regra de negócio: calcula o que está vencendo
 │   │   └── planoPadrao.js  plano de manutenção criado para cada carro
@@ -78,6 +78,7 @@ Quatro tabelas:
 - **itens_manutencao** — o plano de manutenção de cada carro, com os intervalos
   em quilômetros e em meses.
 - **servicos** — o que já foi feito. Alimenta o histórico e recalcula o próximo aviso.
+  Guarda também a foto da nota fiscal, quando o usuário anexa uma.
 
 ## Como rodar na sua máquina
 
@@ -94,15 +95,15 @@ npm start                # sobe em http://localhost:3000
 
 ```bash
 npm test                 # 26 testes unitários da regra de negócio
-node tests/fluxo.smoke.js  # 30 verificações de integração (precisa do servidor no ar)
+node tests/fluxo.smoke.js  # 40 verificações de integração (precisa do servidor no ar)
 ```
 
 Os testes unitários cobrem o cálculo de vencimento por quilometragem e por data,
 a estimativa de quilometragem, a definição do estado (em dia, em breve, urgente),
 a ordenação por urgência e os cálculos de gasto. O teste de integração percorre
 o fluxo inteiro: criar conta, cadastrar dois carros, registrar serviço, conferir
-o recálculo, buscar no histórico e verificar que um usuário não acessa o carro
-de outro.
+o recálculo, buscar no histórico, anexar a foto de uma nota fiscal e verificar
+que um usuário não acessa o carro de outro.
 
 ## Publicar no Render
 
@@ -131,6 +132,17 @@ nada.
 
 **A cor nunca aparece sozinha.** Todo estado de manutenção traz a palavra escrita
 junto da cor, para quem não distingue bem as cores.
+
+**A nota fiscal é anexada, não lida.** Ao registrar um serviço, o usuário pode
+anexar a foto da nota. A imagem é reduzida no próprio navegador antes de subir,
+é conferida no servidor (precisa ser JPG, PNG ou WEBP e ter no máximo 4 MB) e
+fica disponível no histórico. A **leitura automática** dos dados da nota, que o
+protótipo simulava, não foi implementada: ela depende de OCR e ficou registrada
+como melhoria futura. O usuário digita os dados e anexa o comprovante.
+
+**O app foi desenhado para o celular.** O layout é uma coluna estreita, como no
+protótipo. Em telas grandes a interface é ampliada proporcionalmente, para
+continuar legível em um notebook ou em uma projeção.
 
 **Um usuário nunca acessa o carro de outro.** Todas as rotas conferem o dono do
 veículo antes de responder, e não apenas se há alguém logado.

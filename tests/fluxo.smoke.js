@@ -134,7 +134,36 @@ async function rodar() {
   conferir("recusa serviço com quilometragem menor que a última", r.status === 400, `veio ${r.status}`);
   conferir("explica o motivo da recusa", String(r.dados.erro || "").includes("não pode ser menor"), r.dados.erro);
 
-  console.log("\n9. Sessão");
+  console.log("\n9. Foto da nota fiscal");
+  // PNG valido de 1x1 pixel, so para exercitar o caminho do anexo.
+  const PNG_1X1 =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+  r = await api(`/api/veiculos/${carro1.id}/servicos`, "POST", {
+    descricao: "Filtro de ar", data: hoje, km: 64500, valor: 120,
+    oficina: "Oficina do Zé", nota_nome: "nota-filtro.png", nota_arquivo: PNG_1X1,
+  });
+  conferir("grava o serviço com a nota anexada", r.status === 201, JSON.stringify(r.dados));
+  conferir("marca que tem nota", r.dados.tem_nota === true, `veio ${r.dados.tem_nota}`);
+  conferir("guarda o nome do arquivo", r.dados.nota_nome === "nota-filtro.png", `veio ${r.dados.nota_nome}`);
+  const servicoComNota = r.dados;
+
+  conferir("a listagem não devolve a imagem inteira", r.dados.nota_arquivo === undefined);
+
+  r = await api(`/api/veiculos/${carro1.id}/servicos/${servicoComNota.id}/nota`);
+  conferir("abre a nota anexada", r.status === 200, `veio ${r.status}`);
+
+  r = await api(`/api/veiculos/${carro1.id}/servicos/${servicoComNota.id}/nota`.replace(String(servicoComNota.id), "999999"));
+  conferir("nota de serviço inexistente devolve 404", r.status === 404, `veio ${r.status}`);
+
+  r = await api(`/api/veiculos/${carro1.id}/servicos`, "POST", {
+    descricao: "Teste de arquivo inválido", data: hoje, km: 64600, valor: 10,
+    nota_arquivo: "data:text/plain;base64,YWJj",
+  });
+  conferir("recusa anexo que não é imagem", r.status === 400, `veio ${r.status}`);
+  conferir("explica que precisa ser imagem", String(r.dados.erro || "").includes("imagem"), r.dados.erro);
+
+  console.log("\n10. Sessão");
   await api("/api/auth/sair", "POST");
   r = await api("/api/veiculos");
   conferir("sem login, a API bloqueia", r.status === 401);
