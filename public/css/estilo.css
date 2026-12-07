@@ -34,6 +34,11 @@
 
 * { box-sizing: border-box; }
 
+/* O atributo hidden precisa vencer as regras de display abaixo.
+   Sem isto, as caixas de aviso e o bloco do próximo aviso, que são
+   flex, apareciam vazias mesmo quando marcadas como escondidas. */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: var(--fonte);
@@ -256,6 +261,76 @@ nav.rodape button.ativo { color: var(--principal); font-weight: 700; }
 }
 .alternar { text-align: center; font-size: 14px; color: var(--texto-fraco); }
 
+/* --- Como registrar: foto da nota ou digitar -------------------- */
+.metodo { display: flex; flex-direction: column; gap: 9px; }
+.metodo > strong { font-size: 14px; color: #3C4852; }
+.metodo-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+
+.cartao-metodo {
+  min-height: 102px; padding: 12px 8px;
+  background: var(--superficie); border: 1.5px solid var(--borda-campo);
+  border-radius: 12px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: var(--texto-fraco); font-family: inherit; text-align: center;
+}
+.cartao-metodo b { font-size: 14px; color: var(--texto); }
+.cartao-metodo small { font-size: 11px; color: var(--texto-fraco); }
+.cartao-metodo.selecionado {
+  border: 2px solid var(--destaque); background: #FDF2E4; color: var(--texto);
+}
+.cartao-metodo:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
+
+.linha-anexo {
+  min-height: 44px; padding: 7px 12px; background: var(--superficie);
+  border: 1.5px solid var(--borda); border-radius: 10px;
+  display: flex; align-items: center; gap: 9px;
+}
+.linha-anexo svg { flex: none; }
+.linha-anexo span {
+  flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: #3C4852;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Selo de nota anexada no histórico. */
+.item-historico .nota {
+  margin-top: 3px; display: inline-flex; align-items: center; gap: 4px;
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-family: inherit; font-size: 11px; font-weight: 600; color: var(--principal);
+}
+.item-historico .nota:hover { text-decoration: underline; }
+
+/* --- Responsividade --------------------------------------------- */
+
+/* Celular pequeno: os campos lado a lado passam a empilhar. */
+@media (max-width: 360px) {
+  .linha-campos { flex-direction: column; gap: 14px; }
+  .metodo-grade { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 430px) {
   #app { box-shadow: none; }
+}
+
+/* Notebook e projetor: o app foi desenhado para celular, numa coluna
+   de 430px. Numa tela grande essa coluna fica pequena demais para ser
+   lida de longe, então ampliamos tudo de forma proporcional. O
+   min-height compensa a ampliação para a página não criar rolagem. */
+@media (min-width: 900px) and (min-height: 720px) {
+  #app { zoom: 1.3; min-height: calc(100vh / 1.3); }
+}
+
+@media (min-width: 1300px) and (min-height: 900px) {
+  #app { zoom: 1.55; min-height: calc(100vh / 1.55); }
+}
+
+/* Navegador sem suporte a zoom: a coluna ao menos cresce um pouco. */
+@supports not (zoom: 1.3) {
+  @media (min-width: 900px) {
+    #app { max-width: 520px; }
+  }
+}
+
+/* Quem prefere menos movimento não vê as transições. */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }

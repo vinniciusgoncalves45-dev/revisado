@@ -207,6 +207,41 @@
         <p id="km-ultimo-registro" class="secundario" style="margin:0;color:#BBD4DC"></p>
       </div>
 
+      <!-- Como registrar: com a foto da nota anexada ou so digitando.
+           Veio do protótipo, onde esta escolha abria a tela. -->
+      <div class="metodo">
+        <strong>Como quer registrar o serviço?</strong>
+        <div class="metodo-grade">
+          <button type="button" id="metodo-foto" class="cartao-metodo">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
+              <circle cx="12" cy="13.5" r="3.6"></circle>
+            </svg>
+            <b>Foto da nota</b>
+            <small>Anexa ao registro</small>
+          </button>
+          <button type="button" id="metodo-digitar" class="cartao-metodo selecionado">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20h16M5 16.5l9.5-9.5a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8 19.5 4 20z"></path>
+            </svg>
+            <b>Digitar</b>
+            <small>Preencher à mão</small>
+          </button>
+        </div>
+        <input id="arquivo-nota" type="file" accept="image/jpeg,image/png,image/webp"
+               capture="environment" hidden>
+        <div id="linha-anexo" class="linha-anexo" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="2.1"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4"></path>
+          </svg>
+          <span id="nome-anexo">—</span>
+          <button type="button" id="btn-remover-anexo" class="botao-texto">Remover</button>
+        </div>
+      </div>
+
       <div class="campo">
         <label for="item-servico">Qual manutenção foi feita?</label>
         <select id="item-servico">

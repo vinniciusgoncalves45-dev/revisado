@@ -13,6 +13,8 @@ const estado = {
   veiculoId: null,
   modoRegistro: false,   // tela de entrada: criar conta ou entrar
   ultimoServico: null,   // usado pela tela de confirmação
+  notaArquivo: null,     // foto da nota fiscal, em data URL
+  notaNome: null,        // nome do arquivo escolhido
 };
 
 // --- Atalhos --------------------------------------------------
@@ -223,6 +225,7 @@ async function abrirRegistro() {
   $("#descricao").value = "";
   $("#valor").value = "";
   $("#oficina").value = "";
+  limparNota();
   mostrarErro($("#erro-servico"), "");
 
   $("#km-ultimo-registro").textContent = veiculo
@@ -261,6 +264,8 @@ async function confirmarServico() {
     km: $("#km-painel").value,
     valor: $("#valor").value || 0,
     oficina: $("#oficina").value.trim() || null,
+    nota_nome: estado.notaNome,
+    nota_arquivo: estado.notaArquivo,
   };
 
   if (!corpo.descricao) return mostrarErro($("#erro-servico"), "Informe o serviço realizado.");
@@ -278,6 +283,68 @@ async function confirmarServico() {
     mostrarErro($("#erro-servico"), erro.message);
   } finally {
     botao.disabled = false;
+  }
+}
+
+// ===============================================================
+// FOTO DA NOTA FISCAL
+//
+// A nota e anexada ao registro do servico. A imagem e reduzida no
+// proprio navegador antes de subir: a foto de um celular costuma
+// ter varios megabytes, e o que precisamos e so conseguir ler a
+// nota depois.
+// ===============================================================
+
+const LADO_MAXIMO_NOTA = 1400; // pixels
+
+function reduzirImagem(arquivo) {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+    leitor.onerror = () => reject(new Error("Não foi possível ler o arquivo."));
+    leitor.onload = () => {
+      const imagem = new Image();
+      imagem.onerror = () => reject(new Error("O arquivo escolhido não é uma imagem válida."));
+      imagem.onload = () => {
+        const escala = Math.min(1, LADO_MAXIMO_NOTA / Math.max(imagem.width, imagem.height));
+        const tela = document.createElement("canvas");
+        tela.width = Math.round(imagem.width * escala);
+        tela.height = Math.round(imagem.height * escala);
+        tela.getContext("2d").drawImage(imagem, 0, 0, tela.width, tela.height);
+        resolve(tela.toDataURL("image/jpeg", 0.72));
+      };
+      imagem.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+function marcarMetodo(comFoto) {
+  $("#metodo-foto").classList.toggle("selecionado", comFoto);
+  $("#metodo-digitar").classList.toggle("selecionado", !comFoto);
+}
+
+function limparNota() {
+  estado.notaArquivo = null;
+  estado.notaNome = null;
+  $("#arquivo-nota").value = "";
+  $("#linha-anexo").hidden = true;
+  marcarMetodo(false);
+}
+
+async function aoEscolherNota(evento) {
+  const arquivo = evento.target.files && evento.target.files[0];
+  if (!arquivo) return;
+
+  try {
+    estado.notaArquivo = await reduzirImagem(arquivo);
+    estado.notaNome = arquivo.name;
+    $("#nome-anexo").textContent = arquivo.name;
+    $("#linha-anexo").hidden = false;
+    marcarMetodo(true);
+    mostrarErro($("#erro-servico"), "");
+  } catch (erro) {
+    limparNota();
+    mostrarErro($("#erro-servico"), erro.message);
   }
 }
 
@@ -378,8 +445,24 @@ function desenharHistorico(servicos) {
       <div class="meio">
         <h3>${s.descricao}</h3>
         <span class="secundario">${numero(s.km)} km${s.oficina ? " · " + s.oficina : ""}</span>
+        ${s.tem_nota ? `
+        <button type="button" class="nota" data-servico="${s.id}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4"></path>
+          </svg>
+          Nota anexada
+        </button>` : ""}
       </div>
       <span class="valor">${dinheiro(s.valor)}</span>`;
+
+    const botaoNota = item.querySelector(".nota");
+    if (botaoNota) {
+      // Abre a foto da nota numa aba nova, do mesmo jeito que o
+      // usuario abriria o anexo de um e-mail.
+      botaoNota.onclick = () =>
+        window.open(API.urlNota(estado.veiculoId, botaoNota.dataset.servico), "_blank", "noopener");
+    }
     lista.appendChild(item);
   });
 }
@@ -405,6 +488,11 @@ function ligarEventos() {
 
   $("#btn-salvar-veiculo").onclick = salvarVeiculo;
   $("#btn-cancelar-veiculo").onclick = () => abrirInicio();
+
+  $("#metodo-foto").onclick = () => $("#arquivo-nota").click();
+  $("#metodo-digitar").onclick = limparNota;
+  $("#arquivo-nota").onchange = aoEscolherNota;
+  $("#btn-remover-anexo").onclick = limparNota;
 
   $("#item-servico").onchange = aoEscolherItem;
   $("#btn-confirmar-servico").onclick = confirmarServico;

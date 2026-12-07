@@ -41,4 +41,8 @@ const API = {
   // --- Serviços ---
   listarServicos:  (id, busca)   => chamar(`/api/veiculos/${id}/servicos${busca ? `?busca=${encodeURIComponent(busca)}` : ""}`),
   criarServico:    (id, corpo)   => chamar(`/api/veiculos/${id}/servicos`, { method: "POST", corpo }),
+
+  // Endereço da foto da nota. Não passa por chamar(): o navegador
+  // abre a imagem direto, numa aba nova.
+  urlNota:         (id, servicoId) => `/api/veiculos/${id}/servicos/${servicoId}/nota`,
 };
